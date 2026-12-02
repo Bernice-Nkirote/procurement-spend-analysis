@@ -17,7 +17,15 @@ An analysis of HMRC's published September 2026 expenditure records to explore wh
 - **Fields:** Department family, Entity, Date, Expense type, Expense area, Supplier, Transaction number, Amount, Description, Supplier Postcode.
 - **Scope:** One month of published expenditure, not necessarily all HMRC organisational expenditure.
 
-> Add the original dataset's official download URL here before publishing: `[HMRC September 2026 expenditure dataset](SOURCE_URL)`.
+
+**Original data source:** [HMRC: Spending over £25,000 — September 2026](https://www.gov.uk/government/publications/hmrc-spending-over-25000-september-2026)
+
+**Publisher:** HM Revenue & Customs (HMRC)
+
+**Publication date:** 29 October 2026
+
+**Dataset:** HMRC September 2026 published expenditure over £25,000.
+
 
 ## Tools and workflow
 
