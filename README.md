@@ -1,148 +1,234 @@
 # HMRC September 2026 — Procurement Spend Analysis
 
-## Project overview
+## Project Overview
 
-An analysis of HMRC's published September 2026 expenditure records to explore where spending is concentrated across suppliers, expense types and organisational areas. The project uses **Excel** for initial data review and PivotTables, **PostgreSQL** for cleaning, validation and analysis, and **Power BI** for dashboard development (planned).
+An analysis of HMRC's published September 2026 expenditure records to explore where spending is concentrated across suppliers, expense types and organisational areas.
 
-**Business questions**
-- How much net expenditure is reported for September 2026?
+The project uses **Microsoft Excel** for initial data exploration, **PostgreSQL** for data cleaning and validation, and **Power BI** for interactive dashboard development.
+
+### Business Questions
+
+- How much net expenditure was reported for September 2026?
 - Which suppliers account for the largest share of expenditure?
 - Which expense types and organisational areas account for the most spending?
 - Within CDIO - Core, which suppliers account for the largest share of PROJECT Mandays Supp expenditure?
+- What procurement considerations emerge from the expenditure patterns?
 
-## Dataset and scope
+## Dataset and Scope
 
-- **Source:** HMRC published expenditure data, September 2026.
-- **Records:** 1,340 rows in the original imported CSV.
-- **Fields:** Department family, Entity, Date, Expense type, Expense area, Supplier, Transaction number, Amount, Description, Supplier Postcode.
-- **Scope:** One month of published expenditure, not necessarily all HMRC organisational expenditure.
-
+- **Source:** HMRC published expenditure data, September 2026
+- **Records:** 1,340
+- **Reporting period:** September 2026
+- **Currency:** GBP (£)
+- **Scope:** Published expenditure over £25,000, not necessarily all HMRC organisational expenditure
 
 **Original data source:** [HMRC: Spending over £25,000 — September 2026](https://www.gov.uk/government/publications/hmrc-spending-over-25000-september-2026)
 
-**Publisher:** HM Revenue & Customs (HMRC)
-
+**Publisher:** HM Revenue & Customs (HMRC)  
 **Publication date:** 29 October 2026
 
-**Dataset:** HMRC September 2026 published expenditure over £25,000.
+The original dataset contains ten fields: Department family, Entity, Date, Expense type, Expense area, Supplier, Transaction number, Amount, Description and Supplier Postcode.
 
+## Tools and Methodology
 
-## Tools and workflow
+### 1. Microsoft Excel
 
-1. **Excel:** Reviewed the original data, created numeric amounts, examined duplicate rows and negative entries, and built PivotTable summaries.
-2. **PostgreSQL 17 / pgAdmin:** Imported the original CSV into `hmrc_expenditure_raw` with all ten fields stored as text. The source CSV required **WIN1252** encoding for import because a UTF-8 import rejected the pound-symbol byte.
-3. **SQL view:** Created `hmrc_expenditure_clean` to convert dates and amounts for analysis without overwriting the raw data.
-4. **Reconciliation:** Compared SQL aggregates with Excel totals and category rankings. All figures below were matched across both tools.
-5. **Power BI:** Dashboard development is the next stage; no dashboard is claimed as complete here.
+- Reviewed the original expenditure dataset.
+- Converted expenditure amounts into numeric values.
+- Investigated duplicate records and negative transactions.
+- Created PivotTables to analyse suppliers, expense types and expense areas.
+- Calculated expenditure totals and supplier concentration.
+- Developed an initial executive summary.
 
-## Key findings
+### 2. PostgreSQL 17 and pgAdmin
 
-### Expenditure summary
+- Created the `hmrc_spend_analysis` database.
+- Imported the original CSV into `hmrc_expenditure_raw`, preserving all ten source columns as text.
+- Used WIN1252 encoding to import the original file successfully.
+- Created the `hmrc_expenditure_clean` SQL view for data conversion and analysis.
+- Used SQL queries to calculate expenditure totals, supplier rankings and category distributions.
+- Reconciled SQL results with Excel calculations.
 
-| Measure | Result |
-|---|---:|
-| Records in imported dataset | 1,340 |
-| Net reported expenditure | £267,310,438.87 |
-| Gross positive expenditure | £272,791,706.55 |
-| Negative entries | 32 |
-| Total of negative entries | −£5,481,267.68 |
+### 3. Power BI
+
+- Imported and transformed the expenditure dataset using Power Query.
+- Created DAX measures for net expenditure, gross positive expenditure, negative expenditure, record counts and supplier concentration.
+- Developed two interactive report pages.
+- Configured cross-filtering and tooltips to support expenditure exploration.
+- Validated Power BI figures against the Excel and PostgreSQL results.
+
+## Power BI Dashboard
+
+The Power BI report contains two pages: Executive Overview and Detailed Spend Analysis.
+
+### Executive Overview
+
+![HMRC Executive Overview](powerbi/screenshots/executive-overview.png)
+
+The Executive Overview presents:
+
+- Five expenditure KPIs.
+- Top 5 expense types by net expenditure.
+- Top 10 suppliers by net expenditure.
+- Top 5 expense areas using a treemap.
+- Interactive tooltips showing expenditure values and percentage shares.
+
+### Detailed Spend Analysis
+
+![HMRC Detailed Spend Analysis](powerbi/screenshots/detailed-spend-analysis.png)
+
+The Detailed Spend Analysis page includes:
+
+- A matrix heatmap comparing selected expense areas and expense types.
+- Key findings from expenditure patterns.
+- Potential procurement considerations.
+- Data quality observations and analytical limitations.
+
+The matrix displays selected expenditure categories totalling approximately £143.89M. This is a subset of the overall reported net expenditure.
+
+**Power BI report:** [HMRC September 2026 Spend Analysis](powerbi/HMRC_September_2026_Spend_Analysis.pbix)
+
+## Key Findings
+
+### Expenditure Summary
+
+| Measure                                      |          Result |
+| -------------------------------------------- | --------------: |
+| Records in imported dataset                  |           1,340 |
+| Net reported expenditure                     | £267,310,438.87 |
+| Gross positive expenditure                   | £272,791,706.55 |
+| Negative entries                             |              32 |
+| Total of negative entries                    |  −£5,481,267.68 |
 | Top five suppliers' combined net expenditure | £115,859,977.98 |
-| Top five suppliers' share of net expenditure | 43.34% |
+| Top five suppliers' share of net expenditure |          43.34% |
 
-### Five largest suppliers by net expenditure
+### Five Largest Suppliers by Net Expenditure
 
-| Supplier | Net expenditure | Share of total net expenditure |
-|---|---:|---:|
-| CAPGEMINI | £35,688,350.11 | 13.35% |
-| Amazon Web Services UK | £24,376,667.92 | 9.12% |
-| SoftwareOne UK Ltd | £20,019,841.32 | 7.49% |
-| ACCENTURE (UK) LTD | £19,879,518.30 | 7.44% |
-| Workman Holding Account | £15,895,600.33 | 5.95% |
+| Supplier                | Net expenditure | Share of total |
+| ----------------------- | --------------: | -------------: |
+| CAPGEMINI               |  £35,688,350.11 |         13.35% |
+| Amazon Web Services UK  |  £24,376,667.92 |          9.12% |
+| SoftwareOne UK Ltd      |  £20,019,841.32 |          7.49% |
+| ACCENTURE (UK) LTD      |  £19,879,518.30 |          7.44% |
+| Workman Holding Account |  £15,895,600.33 |          5.95% |
 
-### Five largest expense types
+The five largest suppliers account for **43.34%** of reported net expenditure.
 
-| Expense type | Net expenditure |
-|---|---:|
+### Five Largest Expense Types
+
+| Expense type         | Net expenditure |
+| -------------------- | --------------: |
 | PROJECT Mandays Supp | £105,059,787.30 |
-| Soft Licen Off shelf | £22,086,866.94 |
-| Rent (Irrec VAT) | £18,748,094.93 |
-| Project Development | £8,963,136.76 |
-| Office Fit Rec VAT | £7,807,440.73 |
+| Soft Licen Off shelf |  £22,086,866.94 |
+| Rent (Irrec VAT)     |  £18,748,094.93 |
+| Project Development  |   £8,963,136.76 |
+| Office Fit Rec VAT   |   £7,807,440.73 |
 
-`PROJECT Mandays Supp` accounts for approximately **39.30%** of the reported net expenditure.
+PROJECT Mandays Supp accounts for approximately **39.30%** of reported net expenditure.
 
-### Five largest expense areas
+### Five Largest Expense Areas
 
-| Expense area | Net expenditure |
-|---|---:|
-| CDIO - Core | £126,024,232.40 |
-| Estates | £31,301,529.98 |
-| Change Delivery Group | £31,102,845.76 |
-| Customs Change Delivery | £10,815,336.49 |
-| Locations Programme | £8,474,906.64 |
+| Expense area            | Net expenditure |
+| ----------------------- | --------------: |
+| CDIO - Core             | £126,024,232.40 |
+| Estates                 |  £31,301,529.98 |
+| Change Delivery Group   |  £31,102,845.76 |
+| Customs Change Delivery |  £10,815,336.49 |
+| Locations Programme     |   £8,474,906.64 |
 
 CDIO - Core accounts for approximately **47.15%** of reported net expenditure.
 
-### A closer look at CDIO - Core
+### A Closer Look at CDIO - Core
 
 The three largest expense types within CDIO - Core were:
 
-| Expense type | Net expenditure |
-|---|---:|
-| PROJECT Mandays Supp | £52,859,464.71 |
-| Soft Licen Off shelf | £21,924,022.14 |
-| Project Development | £8,963,136.76 |
+| Expense type         | Net expenditure |
+| -------------------- | --------------: |
+| PROJECT Mandays Supp |  £52,859,464.71 |
+| Soft Licen Off shelf |  £21,924,022.14 |
+| Project Development  |   £8,963,136.76 |
 
-Together they represent approximately **66.45%** of CDIO - Core expenditure.
+Together, these represent approximately **66.45%** of CDIO - Core expenditure.
 
-For **PROJECT Mandays Supp within CDIO - Core**, the three largest suppliers were:
+For PROJECT Mandays Supp within CDIO - Core, the three largest suppliers were:
 
-| Supplier | Net expenditure |
-|---|---:|
-| Amazon Web Services UK | £17,966,722.30 |
-| COGNIZANT Technology Solutions | £7,948,312.74 |
-| ACCENTURE (UK) LTD | £6,079,554.44 |
+| Supplier                       | Net expenditure |
+| ------------------------------ | --------------: |
+| Amazon Web Services UK         |  £17,966,722.30 |
+| COGNIZANT Technology Solutions |   £7,948,312.74 |
+| ACCENTURE (UK) LTD             |   £6,079,554.44 |
 
-These suppliers account for approximately **60.53% of PROJECT Mandays Supp expenditure within CDIO - Core**. This percentage is **not** their share of all CDIO - Core expenditure.
+These suppliers account for approximately **60.53% of PROJECT Mandays Supp expenditure within CDIO - Core**, rather than 60.53% of all CDIO - Core expenditure.
 
-## Procurement interpretation
+## Procurement Interpretation
 
-- **Supplier concentration:** The five largest suppliers account for 43.34% of the month's reported net expenditure. This helps prioritise supplier and contract reviews, but does not establish dependency or poor performance.
-- **Category concentration:** PROJECT Mandays Supp represents 39.30% of the total. Contract coverage, scope, rates and purchasing arrangements would be useful follow-up areas if supporting data were available.
-- **Organisational concentration:** CDIO - Core represents 47.15% of the month's expenditure, with project support and software-related categories forming a substantial portion.
+### Supplier Concentration
 
-These are **areas for investigation**, not findings of waste, non-compliance or achievable savings.
+The five largest suppliers account for 43.34% of reported net expenditure.
 
-## Data quality and limitations
+This provides a starting point for reviewing major supplier relationships, contract coverage and potential dependency risks.
 
-- The dataset covers **one month**; trends, seasonality and year-on-year comparisons cannot be inferred.
-- The report contains **32 negative entries** totalling −£5,481,267.68. Their underlying causes have not been verified; they should not automatically be labelled refunds, credits or savings.
-- An Excel duplicate check identified **six exact duplicate rows** (1,340 versus 1,334 after removal). They were **not removed from the baseline** because their status as erroneous duplicates has not been established.
-- Repeated transaction numbers may represent multiple line items and should not automatically be treated as duplicate transactions.
-- A large negative CAPGEMINI entry (−£3,391,353.84) was noted for further investigation; its underlying accounting treatment could not be established from the one-month dataset.
-- Supplier concentration and expense classifications alone cannot determine contract compliance, supplier risk, value for money or savings opportunities.
+### Project Support Expenditure
 
-## Reproducing the SQL analysis
+PROJECT Mandays Supp represents 39.30% of total reported net expenditure.
+
+Reviewing contract pricing, scope, supplier performance and purchasing arrangements could help identify opportunities for improved value for money.
+
+### Software Licence Management
+
+CDIO - Core recorded approximately £21.92M in off-the-shelf software licence expenditure.
+
+Further investigation could examine licence utilisation, renewal schedules and supplier agreements.
+
+### Organisational Expenditure Concentration
+
+CDIO - Core accounts for approximately 47.15% of reported net expenditure.
+
+Its project-support and software-related expenditure categories provide useful starting points for further procurement analysis.
+
+These observations identify areas for investigation. They do not establish waste, non-compliance, supplier dependency or achievable savings.
+
+## Data Quality and Limitations
+
+- **Reporting scope:** The analysis covers one month of published expenditure over £25,000 and does not represent all organisational expenditure.
+- **Duplicate records:** Six exact duplicate rows were identified. Their validity could not be confirmed, so they were retained in the baseline analysis.
+- **Negative transactions:** The dataset contains 32 negative entries totalling −£5,481,267.68. Their underlying causes could not be verified.
+- **Repeated transaction numbers:** These may represent multiple line items and should not automatically be classified as duplicates.
+- **CAPGEMINI adjustment:** A negative entry of −£3,391,353.84 was identified, but its accounting treatment could not be established from the available dataset.
+- **Selected matrix categories:** The Detailed Spend Analysis matrix includes five selected expense areas and five expense types, totalling approximately £143.89M.
+- **Analytical limitations:** Supplier concentration and expense classifications alone cannot establish contract compliance, supplier risk, value for money or savings opportunities.
+
+## Reproducing the SQL Analysis
 
 1. Create a PostgreSQL database named `hmrc_spend_analysis`.
 2. Run `analysis.sql` to create the raw table.
-3. Import the **original 10-column CSV** into `public.hmrc_expenditure_raw` using pgAdmin's Import/Export tool: CSV, header enabled, comma delimiter, **WIN1252** encoding. Keep the source column order.
-4. Run the remaining statements in `analysis.sql` to create the cleaned view and reproduce the analyses.
+3. Import the original ten-column CSV into `public.hmrc_expenditure_raw` using pgAdmin:
+   - Format: CSV
+   - Header: Enabled
+   - Delimiter: Comma
+   - Encoding: WIN1252
+4. Run the remaining SQL statements to create the cleaned view and reproduce the analysis.
 5. Compare the results with the summary tables above.
 
-**Note:** The date conversion in the supplied view uses `DD/MM/YYYY`, matching the format used during this project. If the downloaded source uses another format, check it before creating the view.
+**Note:** The date conversion in the supplied SQL view uses `DD/MM/YYYY`. Confirm the source date format before running the conversion.
 
-## Repository contents
+## Repository Contents
 
 ```text
-hmrc-september-2026-spend-analysis/
+procurement-spend-analysis/
 ├── README.md
 ├── analysis.sql
-└── dashboard/                 # Add Power BI outputs when completed
+└── powerbi/
+    ├── HMRC_September_2026_Spend_Analysis.pbix
+    └── screenshots/
+        ├── executive-overview.png
+        └── detailed-spend-analysis.png
 ```
 
-## Next steps
+## Project Outcome
 
-- Build a Power BI dashboard with expenditure KPIs, supplier rankings, category and expense-area breakdowns.
-- Add screenshots and a short explanation of dashboard interactions.
-- Document any additional data checks or changes to the analysis.
+This project demonstrates an end-to-end procurement spend analysis workflow using Excel, PostgreSQL and Power BI.
+
+It combines data cleaning, SQL querying, financial reconciliation, DAX calculations, interactive visualisation and procurement interpretation to turn published expenditure records into practical analytical insights.
+
+The findings provide a foundation for further investigation into expenditure concentration, supplier relationships and purchasing arrangements.
