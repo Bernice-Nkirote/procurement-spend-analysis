@@ -63,7 +63,7 @@ The Power BI report contains two pages: Executive Overview and Detailed Spend An
 
 ### Executive Overview
 
-![HMRC Executive Overview](powerbi/screenshots/executive_overview.PNG)
+![HMRC Executive Overview](powerbi/screenshots/executive-summary.PNG)
 
 The Executive Overview presents:
 
